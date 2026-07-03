@@ -26,13 +26,9 @@ jobs:
           name: dist
           path: dist
       - name: Deploy to staging
-        uses: Azure/static-web-apps-deploy@v1
-        with:
-          azure_static_web_apps_api_token: ${{ secrets.AZURE_SWA_STAGING_TOKEN }}
-          action: upload
-          app_location: dist
-          skip_app_build: true
-          skip_api_build: true
+        run: npx --yes @azure/static-web-apps-cli@2.0.6 deploy ./dist --env production
+        env:
+          SWA_CLI_DEPLOYMENT_TOKEN: ${{ secrets.AZURE_SWA_STAGING_TOKEN }}
 
   test-staging:
     needs: build-and-deploy-staging
@@ -79,10 +75,6 @@ jobs:
           name: dist
           path: dist
       - name: Deploy to production
-        uses: Azure/static-web-apps-deploy@v1
-        with:
-          azure_static_web_apps_api_token: ${{ secrets.AZURE_SWA_PRODUCTION_TOKEN }}
-          action: upload
-          app_location: dist
-          skip_app_build: true
-          skip_api_build: true
+        run: npx --yes @azure/static-web-apps-cli@2.0.6 deploy ./dist --env production
+        env:
+          SWA_CLI_DEPLOYMENT_TOKEN: ${{ secrets.AZURE_SWA_PRODUCTION_TOKEN }}
