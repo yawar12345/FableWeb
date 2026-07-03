@@ -22,8 +22,14 @@ create table if not exists public.deals (
   name text not null,
   stage text not null default 'Lead'
     check (stage in ('Lead', 'Contacted', 'Proposal', 'Won', 'Lost')),
+  value numeric not null default 0,
+  contact_id uuid references public.contacts(id) on delete set null,
   created_at timestamptz not null default now()
 );
+
+-- Migration for databases created before value/contact_id existed.
+alter table public.deals add column if not exists value numeric not null default 0;
+alter table public.deals add column if not exists contact_id uuid references public.contacts(id) on delete set null;
 
 alter table public.deals enable row level security;
 

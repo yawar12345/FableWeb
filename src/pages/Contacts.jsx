@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabase'
+import { PlusIcon, PencilIcon, TrashIcon } from '../icons'
 
 const TYPES = ['Client', 'Prospect', 'Partner', 'Vendor']
 const EMPTY = { name: '', email: '', company: '', type: 'Client' }
@@ -7,6 +8,7 @@ const EMPTY = { name: '', email: '', company: '', type: 'Client' }
 export default function Contacts() {
   const [contacts, setContacts] = useState([])
   const [form, setForm] = useState(EMPTY)
+  const [open, setOpen] = useState(false)
   const [editingId, setEditingId] = useState(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
@@ -27,6 +29,13 @@ export default function Contacts() {
 
   function set(field) {
     return (e) => setForm({ ...form, [field]: e.target.value })
+  }
+
+  function openAdd() {
+    setEditingId(null)
+    setForm(EMPTY)
+    setError('')
+    setOpen(true)
   }
 
   async function submit(e) {
@@ -53,8 +62,7 @@ export default function Contacts() {
       setError(error.message)
       return
     }
-    setForm(EMPTY)
-    setEditingId(null)
+    cancelEdit()
     load()
   }
 
@@ -62,12 +70,14 @@ export default function Contacts() {
     setEditingId(c.id)
     setForm({ name: c.name, email: c.email || '', company: c.company || '', type: c.type || 'Client' })
     setError('')
+    setOpen(true)
   }
 
   function cancelEdit() {
     setEditingId(null)
     setForm(EMPTY)
     setError('')
+    setOpen(false)
   }
 
   async function remove(id) {
@@ -82,56 +92,76 @@ export default function Contacts() {
 
   return (
     <main className="page">
-      <h1>Contacts</h1>
-      <form className="contact-form" onSubmit={submit} data-testid="contact-form">
-        <input placeholder="Name" data-testid="contact-name" value={form.name} onChange={set('name')} />
-        <input placeholder="Email" data-testid="contact-email" value={form.email} onChange={set('email')} />
-        <input placeholder="Company" data-testid="contact-company" value={form.company} onChange={set('company')} />
-        <select data-testid="contact-type" value={form.type} onChange={set('type')}>
-          {TYPES.map((t) => (
-            <option key={t}>{t}</option>
-          ))}
-        </select>
-        <button type="submit" data-testid="contact-save">
-          {editingId ? 'Save changes' : 'Add contact'}
+      <div className="page-head">
+        <h1>Contacts</h1>
+        <button className="btn-primary" data-testid="contact-add-toggle" onClick={openAdd}>
+          <PlusIcon width={16} height={16} /> Add contact
         </button>
-        {editingId && (
-          <button type="button" data-testid="contact-cancel" onClick={cancelEdit}>
-            Cancel
-          </button>
-        )}
-      </form>
-      {error && <p className="error" data-testid="contact-error">{error}</p>}
+      </div>
+
+      {open && (
+        <form className="panel form-panel" onSubmit={submit} data-testid="contact-form">
+          <h2>{editingId ? 'Edit contact' : 'New contact'}</h2>
+          <div className="form-row">
+            <input placeholder="Name" data-testid="contact-name" value={form.name} onChange={set('name')} />
+            <input placeholder="Email" data-testid="contact-email" value={form.email} onChange={set('email')} />
+            <input placeholder="Company" data-testid="contact-company" value={form.company} onChange={set('company')} />
+            <select data-testid="contact-type" value={form.type} onChange={set('type')}>
+              {TYPES.map((t) => (
+                <option key={t}>{t}</option>
+              ))}
+            </select>
+          </div>
+          {error && <p className="error" data-testid="contact-error">{error}</p>}
+          <div className="form-actions">
+            <button type="submit" className="btn-primary" data-testid="contact-save">
+              {editingId ? 'Save changes' : 'Add contact'}
+            </button>
+            <button type="button" className="btn-ghost" data-testid="contact-cancel" onClick={cancelEdit}>
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+
       {loading ? (
         <p className="center-note">Loading…</p>
       ) : contacts.length === 0 ? (
         <p className="center-note" data-testid="contacts-empty">No contacts yet. Add your first client above.</p>
       ) : (
-        <table className="contacts-table">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Company</th>
-              <th>Type</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {contacts.map((c) => (
-              <tr key={c.id} data-testid="contact-row">
-                <td>{c.name}</td>
-                <td>{c.email}</td>
-                <td>{c.company}</td>
-                <td>{c.type}</td>
-                <td className="row-actions">
-                  <button onClick={() => startEdit(c)} data-testid={`edit-${c.name}`}>Edit</button>
-                  <button onClick={() => remove(c.id)} data-testid={`delete-${c.name}`}>Delete</button>
-                </td>
+        <div className="panel table-panel">
+          <table className="contacts-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Company</th>
+                <th>Type</th>
+                <th></th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {contacts.map((c) => (
+                <tr key={c.id} data-testid="contact-row">
+                  <td className="cell-name">{c.name}</td>
+                  <td>{c.email}</td>
+                  <td>{c.company}</td>
+                  <td>
+                    <span className={`badge badge-${(c.type || 'Client').toLowerCase()}`}>{c.type}</span>
+                  </td>
+                  <td className="row-actions">
+                    <button className="icon-btn" onClick={() => startEdit(c)} aria-label="Edit" data-testid={`edit-${c.name}`}>
+                      <PencilIcon width={15} height={15} />
+                    </button>
+                    <button className="icon-btn" onClick={() => remove(c.id)} aria-label="Delete" data-testid={`delete-${c.name}`}>
+                      <TrashIcon width={15} height={15} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </main>
   )

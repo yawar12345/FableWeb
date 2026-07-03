@@ -10,7 +10,7 @@ test.describe('Auth', () => {
 
   test('logs in with valid credentials', async ({ page }) => {
     await login(page)
-    await expect(page).toHaveURL(/\/contacts$/)
+    await expect(page).toHaveURL(/\/dashboard$/)
     await expect(page.getByTestId('nav-user')).toHaveText(TEST_EMAIL)
   })
 

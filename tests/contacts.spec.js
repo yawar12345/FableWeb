@@ -6,6 +6,7 @@ function row(page, name) {
 }
 
 async function addContact(page, { name, email = '', company = '', type = 'Client' }) {
+  await page.getByTestId('contact-add-toggle').click()
   await page.getByTestId('contact-name').fill(name)
   await page.getByTestId('contact-email').fill(email)
   await page.getByTestId('contact-company').fill(company)
@@ -66,6 +67,7 @@ test.describe('Contacts', () => {
   test('rejects a contact without a name (error)', async ({ page }) => {
     await expect(row(page, 'Alice Johnson')).toBeVisible() // list finished loading
     const before = await page.locator('[data-testid="contact-row"]').count()
+    await page.getByTestId('contact-add-toggle').click()
     await page.getByTestId('contact-company').fill('Nameless Co')
     await page.getByTestId('contact-save').click()
     await expect(page.getByTestId('contact-error')).toHaveText('Name is required.')
@@ -73,6 +75,7 @@ test.describe('Contacts', () => {
   })
 
   test('rejects an invalid email address (error)', async ({ page }) => {
+    await page.getByTestId('contact-add-toggle').click()
     await page.getByTestId('contact-name').fill('Bad Email Person')
     await page.getByTestId('contact-email').fill('not-an-email')
     await page.getByTestId('contact-save').click()

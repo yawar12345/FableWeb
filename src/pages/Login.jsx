@@ -11,6 +11,12 @@ export default function Login() {
   const [busy, setBusy] = useState(false)
   const navigate = useNavigate()
 
+  function switchMode(next) {
+    setMode(next)
+    setError('')
+    setNotice('')
+  }
+
   async function submit(e) {
     e.preventDefault()
     setError('')
@@ -30,12 +36,12 @@ export default function Login() {
       const { error } = await supabase.auth.signInWithPassword({ email, password })
       setBusy(false)
       if (error) setError(error.message)
-      else navigate('/contacts')
+      else navigate('/dashboard')
     } else {
       const { data, error } = await supabase.auth.signUp({ email, password })
       setBusy(false)
       if (error) setError(error.message)
-      else if (data.session) navigate('/contacts')
+      else if (data.session) navigate('/dashboard')
       else setNotice('Account created. Check your email to confirm your account, then log in.')
     }
   }
@@ -44,7 +50,25 @@ export default function Login() {
     <div className="auth-wrap">
       <form className="auth-card" onSubmit={submit}>
         <h1>FableCRM</h1>
-        <h2>{mode === 'login' ? 'Log in' : 'Sign up'}</h2>
+        <p className="auth-sub">Sign in or create your account</p>
+        <div className="segmented" role="tablist">
+          <button
+            type="button"
+            className={mode === 'login' ? 'active' : ''}
+            data-testid="mode-login"
+            onClick={() => switchMode('login')}
+          >
+            Log in
+          </button>
+          <button
+            type="button"
+            className={mode === 'signup' ? 'active' : ''}
+            data-testid="auth-toggle"
+            onClick={() => switchMode('signup')}
+          >
+            Sign up
+          </button>
+        </div>
         <label>
           Email
           <input
@@ -67,20 +91,8 @@ export default function Login() {
         </label>
         {error && <p className="error" data-testid="auth-error">{error}</p>}
         {notice && <p className="notice" data-testid="auth-notice">{notice}</p>}
-        <button type="submit" data-testid="auth-submit" disabled={busy}>
-          {mode === 'login' ? 'Log in' : 'Create account'}
-        </button>
-        <button
-          type="button"
-          className="link"
-          data-testid="auth-toggle"
-          onClick={() => {
-            setMode(mode === 'login' ? 'signup' : 'login')
-            setError('')
-            setNotice('')
-          }}
-        >
-          {mode === 'login' ? 'Need an account? Sign up' : 'Have an account? Log in'}
+        <button type="submit" className="btn-primary" data-testid="auth-submit" disabled={busy}>
+          {mode === 'login' ? 'Log in' : 'Sign up'}
         </button>
       </form>
     </div>

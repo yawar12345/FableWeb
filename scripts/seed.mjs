@@ -18,12 +18,13 @@ const SEED_CONTACTS = [
   { name: 'Carol White', email: 'carol@initech.com', company: 'Initech', type: 'Partner' },
 ]
 
+// contact is an index into SEED_CONTACTS, resolved to contact_id after insert.
 const SEED_DEALS = [
-  { name: 'Website Redesign', stage: 'Lead' },
-  { name: 'SEO Audit', stage: 'Contacted' },
-  { name: 'Mobile App Build', stage: 'Proposal' },
-  { name: 'Brand Refresh', stage: 'Won' },
-  { name: 'Legacy Retainer', stage: 'Lost' },
+  { name: 'Website Redesign', stage: 'Lead', value: 4500, contact: 0 },
+  { name: 'SEO Audit', stage: 'Contacted', value: 3200, contact: 2 },
+  { name: 'Mobile App Build', stage: 'Proposal', value: 6000, contact: 1 },
+  { name: 'Brand Refresh', stage: 'Won', value: 8500, contact: 1 },
+  { name: 'Legacy Retainer', stage: 'Lost', value: 1200, contact: 2 },
 ]
 
 export async function seed() {
@@ -38,10 +39,15 @@ export async function seed() {
     if (error) throw new Error(`Failed to clear ${table}: ${error.message}`)
   }
 
-  const { error: cErr } = await supabase.from('contacts').insert(SEED_CONTACTS)
+  const { data: inserted, error: cErr } = await supabase.from('contacts').insert(SEED_CONTACTS).select()
   if (cErr) throw new Error(`Failed to seed contacts: ${cErr.message}`)
 
-  const { error: dErr } = await supabase.from('deals').insert(SEED_DEALS)
+  const byName = new Map(inserted.map((c) => [c.name, c.id]))
+  const deals = SEED_DEALS.map(({ contact, ...d }) => ({
+    ...d,
+    contact_id: byName.get(SEED_CONTACTS[contact].name),
+  }))
+  const { error: dErr } = await supabase.from('deals').insert(deals)
   if (dErr) throw new Error(`Failed to seed deals: ${dErr.message}`)
 
   await supabase.auth.signOut()

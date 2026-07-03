@@ -20,6 +20,8 @@ test.describe('Deals board', () => {
 
   test('shows seeded deals in their stages, including Website Redesign in Lead', async ({ page }) => {
     await expect(cardIn(page, 'Lead', 'Website Redesign')).toBeVisible()
+    await expect(cardIn(page, 'Lead', 'Website Redesign')).toContainText('$4,500')
+    await expect(page.getByTestId('column-Lead')).toContainText('1 · $4,500')
     await expect(cardIn(page, 'Contacted', 'SEO Audit')).toBeVisible()
     await expect(cardIn(page, 'Proposal', 'Mobile App Build')).toBeVisible()
     await expect(cardIn(page, 'Won', 'Brand Refresh')).toBeVisible()
@@ -27,16 +29,36 @@ test.describe('Deals board', () => {
   })
 
   test('adds a deal into Lead and persists it', async ({ page }) => {
+    await page.getByTestId('deal-add-toggle').click()
     await page.getByTestId('deal-name').fill('New Logo Design')
+    await page.getByTestId('deal-value').fill('2500')
     await page.getByTestId('deal-add').click()
     await expect(cardIn(page, 'Lead', 'New Logo Design')).toBeVisible()
     await page.reload()
-    await expect(cardIn(page, 'Lead', 'New Logo Design')).toBeVisible()
+    await expect(cardIn(page, 'Lead', 'New Logo Design')).toContainText('$2,500')
   })
 
   test('rejects adding a deal without a name (error)', async ({ page }) => {
+    await page.getByTestId('deal-add-toggle').click()
     await page.getByTestId('deal-add').click()
     await expect(page.getByTestId('deal-error')).toHaveText('Deal name is required.')
+  })
+
+  test('edits a deal name and value and persists it', async ({ page }) => {
+    await page.getByTestId('deal-add-toggle').click()
+    await page.getByTestId('deal-name').fill('Rename Me')
+    await page.getByTestId('deal-add').click()
+    await expect(cardIn(page, 'Lead', 'Rename Me')).toBeVisible()
+
+    await cardIn(page, 'Lead', 'Rename Me').getByRole('button', { name: 'Edit Rename Me' }).click()
+    await page.getByTestId('deal-name').fill('Renamed Deal')
+    await page.getByTestId('deal-value').fill('750')
+    await page.getByTestId('deal-add').click()
+
+    await expect(cardIn(page, 'Lead', 'Renamed Deal')).toContainText('$750')
+    await page.reload()
+    await expect(cardIn(page, 'Lead', 'Renamed Deal')).toContainText('$750')
+    await expect(cardIn(page, 'Lead', 'Rename Me')).toHaveCount(0)
   })
 
   test('drags Website Redesign from Lead to Contacted and persists it', async ({ page }) => {
@@ -51,6 +73,7 @@ test.describe('Deals board', () => {
   })
 
   test('drags a deal across multiple stages and persists the final stage', async ({ page }) => {
+    await page.getByTestId('deal-add-toggle').click()
     await page.getByTestId('deal-name').fill('Multi Hop Deal')
     await page.getByTestId('deal-add').click()
     await expect(cardIn(page, 'Lead', 'Multi Hop Deal')).toBeVisible()
@@ -73,6 +96,7 @@ test.describe('Deals board', () => {
   })
 
   test('deletes a deal and persists the deletion', async ({ page }) => {
+    await page.getByTestId('deal-add-toggle').click()
     await page.getByTestId('deal-name').fill('Doomed Deal')
     await page.getByTestId('deal-add').click()
     await expect(cardIn(page, 'Lead', 'Doomed Deal')).toBeVisible()
