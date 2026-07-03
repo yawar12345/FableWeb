@@ -1,0 +1,154 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: #f4f5f7;
+  color: #1f2430;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid #cfd4dc;
+  border-radius: 6px;
+  background: #fff;
+  padding: 6px 12px;
+}
+
+button[type='submit'] {
+  background: #2f6fed;
+  border-color: #2f6fed;
+  color: #fff;
+}
+
+input, select {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid #cfd4dc;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.error { color: #c0392b; }
+.notice { color: #1e7e34; }
+.center-note { text-align: center; color: #667; margin-top: 40px; }
+
+/* Nav */
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 24px;
+  background: #1f2430;
+  color: #fff;
+}
+.nav a { color: #c9d4ea; text-decoration: none; }
+.nav a.active { color: #fff; font-weight: 600; }
+.nav-brand { font-weight: 700; letter-spacing: 0.5px; }
+.nav-spacer { flex: 1; }
+.nav-user { color: #9aa7bd; font-size: 14px; }
+
+/* Auth */
+.auth-wrap {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.auth-card {
+  background: #fff;
+  padding: 32px;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.auth-card h1 { margin: 0; font-size: 22px; }
+.auth-card h2 { margin: 0 0 8px; font-size: 16px; font-weight: 500; color: #667; }
+.auth-card label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.auth-card .link {
+  border: none;
+  background: none;
+  color: #2f6fed;
+  padding: 0;
+  text-align: center;
+}
+
+/* Pages */
+.page { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+.page-wide { max-width: 1200px; }
+
+/* Contacts */
+.contact-form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.contact-form input { flex: 1; min-width: 140px; }
+
+.contacts-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+.contacts-table th, .contacts-table td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid #eef0f3;
+  word-break: break-word;
+}
+.contacts-table th { background: #fafbfc; font-size: 13px; color: #667; }
+.row-actions { white-space: nowrap; }
+.row-actions button { margin-left: 6px; }
+
+/* Deals board */
+.deal-form { display: flex; gap: 8px; margin-bottom: 16px; }
+.deal-form input { flex: 0 1 320px; }
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.column {
+  background: #e9ecf1;
+  border-radius: 8px;
+  padding: 10px;
+  min-height: 260px;
+}
+.column h2 {
+  font-size: 14px;
+  margin: 2px 4px 10px;
+  display: flex;
+  justify-content: space-between;
+}
+.column .count { color: #889; font-weight: 400; }
+.card {
+  background: #fff;
+  border-radius: 6px;
+  padding: 10px;
+  margin-bottom: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  cursor: grab;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  word-break: break-word;
+}
+.card-delete {
+  border: none;
+  background: none;
+  color: #99a;
+  padding: 0 4px;
+  font-size: 16px;
+}
+.card-delete:hover { color: #c0392b; }
