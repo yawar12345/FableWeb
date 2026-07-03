@@ -64,6 +64,7 @@ test.describe('Contacts', () => {
   })
 
   test('rejects a contact without a name (error)', async ({ page }) => {
+    await expect(row(page, 'Alice Johnson')).toBeVisible() // list finished loading
     const before = await page.locator('[data-testid="contact-row"]').count()
     await page.getByTestId('contact-company').fill('Nameless Co')
     await page.getByTestId('contact-save').click()
@@ -90,6 +91,7 @@ test.describe('Contacts', () => {
   test('handles a very long name (edge)', async ({ page }) => {
     const longName = 'L' + 'o'.repeat(180) + 'ng Name'
     await addContact(page, { name: longName })
+    await expect(row(page, longName)).toBeVisible()
     await page.reload()
     await expect(row(page, longName)).toBeVisible()
   })

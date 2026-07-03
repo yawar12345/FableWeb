@@ -11,14 +11,21 @@ export async function login(page, email = TEST_EMAIL, password = TEST_PASSWORD) 
   await expect(page.getByTestId('nav')).toBeVisible()
 }
 
-// HTML5 drag-and-drop via dispatched events with a shared DataTransfer.
-// More deterministic than mouse simulation for native draggable elements.
+// HTML5 drag-and-drop, run as one synchronous script inside the page so the
+// element references and the shared DataTransfer can't go stale mid-drag.
 export async function dragTo(page, source, target) {
-  const dataTransfer = await page.evaluateHandle(() => new DataTransfer())
-  await source.dispatchEvent('dragstart', { dataTransfer })
-  await target.dispatchEvent('dragover', { dataTransfer })
-  await target.dispatchEvent('drop', { dataTransfer })
-  await source.dispatchEvent('dragend', { dataTransfer })
+  const src = await source.elementHandle()
+  const dst = await target.elementHandle()
+  await page.evaluate(([srcEl, dstEl]) => {
+    const dataTransfer = new DataTransfer()
+    const opts = { bubbles: true, cancelable: true, dataTransfer }
+    srcEl.dispatchEvent(new DragEvent('dragstart', opts))
+    dstEl.dispatchEvent(new DragEvent('dragover', opts))
+    dstEl.dispatchEvent(new DragEvent('drop', opts))
+    srcEl.dispatchEvent(new DragEvent('dragend', opts))
+  }, [src, dst])
+  await src.dispose()
+  await dst.dispose()
 }
 
 export function cardIn(page, stage, name) {

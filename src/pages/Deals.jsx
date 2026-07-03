@@ -49,13 +49,10 @@ export default function Deals() {
     const deal = deals.find((d) => d.id === id)
     if (!deal || deal.stage === stage) return
     setError('')
-    const prev = deals
-    setDeals(deals.map((d) => (d.id === id ? { ...d, stage } : d)))
+    // Persist first; the card only moves once the database confirms.
     const { error } = await supabase.from('deals').update({ stage }).eq('id', id)
-    if (error) {
-      setDeals(prev)
-      setError(`Could not move deal: ${error.message}`)
-    }
+    if (error) setError(`Could not move deal: ${error.message}`)
+    else setDeals((ds) => ds.map((d) => (d.id === id ? { ...d, stage } : d)))
   }
 
   function onDrop(e, stage) {
