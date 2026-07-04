@@ -5,12 +5,13 @@ function row(page, name) {
   return page.locator('[data-testid="contact-row"]').filter({ hasText: name })
 }
 
-async function addContact(page, { name, email = '', company = '', type = 'Client' }) {
+async function addContact(page, { name, email = '', company = '', type = 'Client', notes = '' }) {
   await page.getByTestId('contact-add-toggle').click()
   await page.getByTestId('contact-name').fill(name)
   await page.getByTestId('contact-email').fill(email)
   await page.getByTestId('contact-company').fill(company)
   await page.getByTestId('contact-type').selectOption(type)
+  await page.getByTestId('contact-notes').fill(notes)
   await page.getByTestId('contact-save').click()
 }
 
@@ -22,8 +23,34 @@ test.describe('Contacts', () => {
 
   test('shows the seeded contacts', async ({ page }) => {
     await expect(row(page, 'Alice Johnson')).toContainText('Acme Corp')
+    await expect(row(page, 'Alice Johnson')).toContainText('Prefers email. Kickoff call done.')
     await expect(row(page, 'Bob Smith')).toContainText('Globex')
     await expect(row(page, 'Carol White')).toContainText('Initech')
+  })
+
+  test('adds a contact with notes and persists them', async ({ page }) => {
+    await addContact(page, {
+      name: 'Note Haver',
+      company: 'Jotter Inc',
+      notes: 'Invoice net-30. Ask about Q4 retainer.',
+    })
+    await expect(row(page, 'Note Haver')).toContainText('Invoice net-30. Ask about Q4 retainer.')
+    await page.reload()
+    await expect(row(page, 'Note Haver')).toContainText('Invoice net-30. Ask about Q4 retainer.')
+  })
+
+  test('edits a contact\'s notes and persists the change', async ({ page }) => {
+    await addContact(page, { name: 'Note Editor', notes: 'first draft note' })
+    await expect(row(page, 'Note Editor')).toContainText('first draft note')
+
+    await row(page, 'Note Editor').getByRole('button', { name: 'Edit' }).click()
+    await page.getByTestId('contact-notes').fill('final revised note')
+    await page.getByTestId('contact-save').click()
+
+    await expect(row(page, 'Note Editor')).toContainText('final revised note')
+    await page.reload()
+    await expect(row(page, 'Note Editor')).toContainText('final revised note')
+    await expect(row(page, 'Note Editor')).not.toContainText('first draft note')
   })
 
   test('adds a contact and persists it', async ({ page }) => {

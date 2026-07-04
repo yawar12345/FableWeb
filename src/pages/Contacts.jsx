@@ -3,7 +3,7 @@ import { supabase } from '../supabase'
 import { PlusIcon, PencilIcon, TrashIcon } from '../icons'
 
 const TYPES = ['Client', 'Prospect', 'Partner', 'Vendor']
-const EMPTY = { name: '', email: '', company: '', type: 'Client' }
+const EMPTY = { name: '', email: '', company: '', type: 'Client', notes: '' }
 
 export default function Contacts() {
   const [contacts, setContacts] = useState([])
@@ -54,6 +54,7 @@ export default function Contacts() {
       email: form.email.trim(),
       company: form.company.trim(),
       type: form.type,
+      notes: form.notes.trim(),
     }
     const { error } = editingId
       ? await supabase.from('contacts').update(row).eq('id', editingId)
@@ -68,7 +69,13 @@ export default function Contacts() {
 
   function startEdit(c) {
     setEditingId(c.id)
-    setForm({ name: c.name, email: c.email || '', company: c.company || '', type: c.type || 'Client' })
+    setForm({
+      name: c.name,
+      email: c.email || '',
+      company: c.company || '',
+      type: c.type || 'Client',
+      notes: c.notes || '',
+    })
     setError('')
     setOpen(true)
   }
@@ -112,6 +119,14 @@ export default function Contacts() {
               ))}
             </select>
           </div>
+          <textarea
+            className="notes-input"
+            placeholder="Notes"
+            rows={3}
+            data-testid="contact-notes"
+            value={form.notes}
+            onChange={set('notes')}
+          />
           {error && <p className="error" data-testid="contact-error">{error}</p>}
           <div className="form-actions">
             <button type="submit" className="btn-primary" data-testid="contact-save">
@@ -137,6 +152,7 @@ export default function Contacts() {
                 <th>Email</th>
                 <th>Company</th>
                 <th>Type</th>
+                <th>Notes</th>
                 <th></th>
               </tr>
             </thead>
@@ -149,6 +165,7 @@ export default function Contacts() {
                   <td>
                     <span className={`badge badge-${(c.type || 'Client').toLowerCase()}`}>{c.type}</span>
                   </td>
+                  <td className="cell-notes">{c.notes}</td>
                   <td className="row-actions">
                     <button className="icon-btn" onClick={() => startEdit(c)} aria-label="Edit" data-testid={`edit-${c.name}`}>
                       <PencilIcon width={15} height={15} />

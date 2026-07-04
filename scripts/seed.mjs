@@ -13,9 +13,9 @@ if (!url || !key || !email || !password) {
 }
 
 const SEED_CONTACTS = [
-  { name: 'Alice Johnson', email: 'alice@acme.com', company: 'Acme Corp', type: 'Client' },
-  { name: 'Bob Smith', email: 'bob@globex.com', company: 'Globex', type: 'Prospect' },
-  { name: 'Carol White', email: 'carol@initech.com', company: 'Initech', type: 'Partner' },
+  { name: 'Alice Johnson', email: 'alice@acme.com', company: 'Acme Corp', type: 'Client', notes: 'Prefers email. Kickoff call done.' },
+  { name: 'Bob Smith', email: 'bob@globex.com', company: 'Globex', type: 'Prospect', notes: 'Met at the spring expo.' },
+  { name: 'Carol White', email: 'carol@initech.com', company: 'Initech', type: 'Partner', notes: '' },
 ]
 
 // contact is an index into SEED_CONTACTS, resolved to contact_id after insert.

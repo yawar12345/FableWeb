@@ -7,8 +7,12 @@ create table if not exists public.contacts (
   email text,
   company text,
   type text,
+  notes text,
   created_at timestamptz not null default now()
 );
+
+-- Migration for databases created before notes existed.
+alter table public.contacts add column if not exists notes text;
 
 alter table public.contacts enable row level security;
 

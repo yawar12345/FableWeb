@@ -8,3 +8,4 @@ playwright-results.json
 test-results/
 report.zip
 .claude/
+one-shot-prompt.md
