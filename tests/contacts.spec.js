@@ -5,13 +5,14 @@ function row(page, name) {
   return page.locator('[data-testid="contact-row"]').filter({ hasText: name })
 }
 
-async function addContact(page, { name, email = '', company = '', type = 'Client', notes = '' }) {
+async function addContact(page, { name, email = '', company = '', type = 'Client', notes = '', additionalNotes = '' }) {
   await page.getByTestId('contact-add-toggle').click()
   await page.getByTestId('contact-name').fill(name)
   await page.getByTestId('contact-email').fill(email)
   await page.getByTestId('contact-company').fill(company)
   await page.getByTestId('contact-type').selectOption(type)
   await page.getByTestId('contact-notes').fill(notes)
+  await page.getByTestId('contact-additional-notes').fill(additionalNotes)
   await page.getByTestId('contact-save').click()
 }
 
@@ -37,6 +38,32 @@ test.describe('Contacts', () => {
     await expect(row(page, 'Note Haver')).toContainText('Invoice net-30. Ask about Q4 retainer.')
     await page.reload()
     await expect(row(page, 'Note Haver')).toContainText('Invoice net-30. Ask about Q4 retainer.')
+  })
+
+  test('adds a contact with additional notes and persists them', async ({ page }) => {
+    await addContact(page, {
+      name: 'Addendum Adder',
+      notes: 'primary note',
+      additionalNotes: 'Second phone: 555-0142.',
+    })
+    await expect(row(page, 'Addendum Adder')).toContainText('Second phone: 555-0142.')
+    await page.reload()
+    await expect(row(page, 'Addendum Adder')).toContainText('primary note')
+    await expect(row(page, 'Addendum Adder')).toContainText('Second phone: 555-0142.')
+  })
+
+  test('edits a contact\'s additional notes and persists the change', async ({ page }) => {
+    await addContact(page, { name: 'Addendum Editor', additionalNotes: 'draft extra' })
+    await expect(row(page, 'Addendum Editor')).toContainText('draft extra')
+
+    await row(page, 'Addendum Editor').getByRole('button', { name: 'Edit' }).click()
+    await page.getByTestId('contact-additional-notes').fill('final extra')
+    await page.getByTestId('contact-save').click()
+
+    await expect(row(page, 'Addendum Editor')).toContainText('final extra')
+    await page.reload()
+    await expect(row(page, 'Addendum Editor')).toContainText('final extra')
+    await expect(row(page, 'Addendum Editor')).not.toContainText('draft extra')
   })
 
   test('edits a contact\'s notes and persists the change', async ({ page }) => {

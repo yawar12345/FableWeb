@@ -8,11 +8,13 @@ create table if not exists public.contacts (
   company text,
   type text,
   notes text,
+  additional_notes text,
   created_at timestamptz not null default now()
 );
 
--- Migration for databases created before notes existed.
+-- Migrations for databases created before these columns existed.
 alter table public.contacts add column if not exists notes text;
+alter table public.contacts add column if not exists additional_notes text;
 
 alter table public.contacts enable row level security;
 

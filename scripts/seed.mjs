@@ -13,7 +13,7 @@ if (!url || !key || !email || !password) {
 }
 
 const SEED_CONTACTS = [
-  { name: 'Alice Johnson', email: 'alice@acme.com', company: 'Acme Corp', type: 'Client', notes: 'Prefers email. Kickoff call done.' },
+  { name: 'Alice Johnson', email: 'alice@acme.com', company: 'Acme Corp', type: 'Client', notes: 'Prefers email. Kickoff call done.', additional_notes: 'Renewal due in October.' },
   { name: 'Bob Smith', email: 'bob@globex.com', company: 'Globex', type: 'Prospect', notes: 'Met at the spring expo.' },
   { name: 'Carol White', email: 'carol@initech.com', company: 'Initech', type: 'Partner', notes: '' },
 ]
